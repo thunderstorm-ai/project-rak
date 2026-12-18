@@ -17,10 +17,17 @@ Project RAK is a 3-layer synthetic memory architecture for long-context LLM infe
 | **Baseline (Standard FP16)** | `12,824` (`12.5k`) | `OOM_CRASH` | `357.7 MB` | `0 MB` | `15.81 tok/s` | Reference (`1.0107` PPL) |
 | **RAK v0.2 (Delta VRAM-Only)** | `28,952` (`28.3k` / `2.26x`) | `OOM_CRASH` | `254.7 MB` | `0 MB` | `9.63 tok/s` | `+0.01%` PPL drift / `100%` Top-1 |
 | **RAK v0.3 (Full 3-Layer + NVMe)** | **`49,176` (`48.0k` / `3.83x+`)** | **`PASS` (No Crash)** | **`0.7 MB` (Flat)** | `430.5 MB` | **`9.35 tok/s`** | **`+0.01%` PPL drift / `100%` Top-1** |
-
 * **Quality & Integrity Gate (Non-Repeating Context):** `FP16 PPL: 1.0107` vs. `RAK+NVMe PPL: 1.0108` (`+0.01%` drift), `Logit Cosine Similarity: 0.99823`, `Top-1 Token Match: 100.0%`, `Zone B LZ4 SHA-256: PASS`.
 * **Async Overlap Efficiency:** Moving the entire compressed KV-cache off GPU VRAM onto NVMe added only **2.9% speed overhead** at 12k tokens (`9.63` vs. `9.35 tok/s`), with steady-state DMA stall locked at **`0.07–0.12 ms`**.
 * **Long-Context Throughput:** Sustained **`4.61 tok/s` at 32k** (Qwen2.5 native context limit) and **`3.24 tok/s` at 48k** with GPU temperature capped at `73°C`.
+
+
+### v0.4 Stress Audit: Needle-in-a-Haystack & True Physical Ceiling
+
+To validate that 4-bit predictive delta compression + NVMe offloading preserves exact long-range memory beyond the FP16 OOM wall (`12,824` tokens), `stress_niah_v04.py` executes two additional audits under the identical 90% hard VRAM cap:
+
+* **Needle-in-a-Haystack (`24,788` Unique Tokens | 50% Depth):** Hidden passkey `7492-OMEGA-91` inside 400+ unique telemetry logs (`1.93x` past FP16 crash wall) → **100% exact verbatim recall** (`Peak VRAM: 3160.0 MB`, `Resident VRAM KV: 0.5 MB`, `NVMe Offloaded: 216.9 MB`, `Total Time: 34.2s`).
+* **True Physical Breaking Ceiling:** Pushed to **`57,112` tokens (`4.45x` baseline)** before hitting single-layer FP16 materialization scratch OOM (`Peak VRAM: 3411.7 MB`, `NVMe Offloaded: 500.1 MB`, `Resident VRAM KV: 0.7 MB`, GPU `60°C`).
 
 ---
 
