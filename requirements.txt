@@ -1,0 +1,9 @@
+# Install CUDA PyTorch first (adjust cu126/cu128 to match your NVIDIA driver):
+# pip install torch --index-url https://download.pytorch.org/whl/cu126
+transformers==5.27.1
+accelerate>=1.16.0
+psutil>=7.0.0
+nvidia-ml-py>=13.0.0
+lz4>=4.4.0
+numpy>=2.0.0
+matplotlib>=3.9.0
