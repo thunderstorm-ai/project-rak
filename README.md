@@ -31,6 +31,33 @@ To validate that 4-bit predictive delta compression + NVMe offloading preserves 
 
 ---
 
+## Phase 2 (v0.5 – v0.6): Fractional-Reserve Memory Clearinghouse
+
+To eliminate stranded idle RAM across multi-node AI clusters, Phase 2 layers a central-banking memory broker (`fractional_vault.py`) on top of Phase 1's 4-bit Predictive Delta engine. Competing nodes share a fractional physical Peer RAM pool over binary TCP (`TCP_NODELAY`), with automatic LRU eviction to a Tier-2 NVMe clearing vault during simultaneous "Bank Run" spikes.
+
+![Project RAK Phase 2 Proof](results/rak_phase2_fractional_proof.png)
+
+| Phase 2 Audit | Physical Peer Pool | Committed Compressed | Raw FP16 Equiv. | Combined Leverage | Bank-Run Evictions | Integrity & Recall Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **v0.5 Cluster Stress (4 Concurrent Nodes)** | `128.0 MB` (`2 × 64MB`) | `512.0 MB` (`4.00x`) | `1,597.0 MB` | **`12.48x`** | `192` (`292.7 → 146.9 MB/s`) | `0 OOM` / `128/128` SHA-256 PASS |
+| **v0.6 Live LLM Unified (`16.3k` NIAH + Tenant-B)** | `64.0 MB` (`2 × 32MB`) | `152.2 MB` (`2.38x`) | `474.9 MB` | **`7.42x`** | `231` (`10,973` RAM / `6,262` NVMe) | **100% Exact Key (`RAK-VAULT-8842`)** / `17,235` SHA-256 PASS |
+
+### Running Phase 2 (Local or Real Multi-Machine LAN)
+
+```bash
+# 1. Run 4:1 Bank-Run Clearinghouse benchmark
+python fractional_bench.py
+
+# 2. Run Unified Live Qwen2.5-1.5B LLM over local TCP Peer RAM Pool
+python rak_cluster_live.py
+
+# 3. Real Multi-Machine LAN Mode:
+# On Machine B (same Wi-Fi/Ethernet), donate idle RAM:
+python fractional_vault.py --host 0.0.0.0 --port 9101 --quota-mb 256
+# On Machine A (GPU node), point live LLM at Machine B's local IP:
+python rak_cluster_live.py --peers <MACHINE_B_IP>:9101
+---
+
 ## System Architecture
 
 Standard inference enforces a rigid 1:1 physical silicon allocation (`28 KB/token` in FP16 for Qwen2.5-1.5B). Project RAK restructures the memory hierarchy into three decoupled layers:

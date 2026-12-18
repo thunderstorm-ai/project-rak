@@ -1,0 +1,4 @@
+physical_pool_mb,peer_ram_used_mb,nvme_cold_mb,virtual_committed_mb,banking_leverage_x,reserve_ratio_pct,combined_fp16_equiv_mb,combined_multiplier_x,evictions,promotions,ram_hits,nvme_hits,integrity_verified,stage,avg_op_ms,throughput_mbs,sys_ram_pct
+128.0,120.0,0.0,120.0,0.94,100.0,374.4,2.93,0,0,0,0,0,1_Steady_Pool,26.59,292.7,57.5
+128.0,128.0,384.0,512.0,4.0,25.0,1597.4,12.48,192,0,0,0,0,2_BankRun_4x,53.58,146.9,59.3
+128.0,128.0,384.0,512.0,4.0,25.0,1597.4,12.48,303,111,17,111,128,3_Recall_Audit,55.01,144.0,58.9

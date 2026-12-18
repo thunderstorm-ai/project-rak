@@ -1,0 +1,2 @@
+physical_pool_mb,peer_ram_used_mb,nvme_cold_mb,virtual_committed_mb,banking_leverage_x,reserve_ratio_pct,combined_fp16_equiv_mb,combined_multiplier_x,evictions,promotions,ram_hits,nvme_hits,integrity_verified,context_tokens,niah_pass,peak_vram_mb,decode_tok_s,total_sec,sys_ram_pct
+64.0,63.7,88.5,152.2,2.38,42.0,474.9,7.42,231,0,10973,6262,17235,16300,True,3087.0,1.45,41.9,87.0
